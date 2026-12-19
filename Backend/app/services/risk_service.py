@@ -144,23 +144,34 @@ def _compute_and_store(db: Session, seg):
 def predict_and_store_segment_risk(db: Session, request_data: dict) -> RiskPredictionResponse:
     """Predict risk for a segment and persist both the segment and risk prediction to DB."""
     segment_id = request_data.get("segment_id") or f"SEG-NEW-{int(time.time())}"
-    
-    # 1. Upsert segment into DB
-    seg_kwargs = {
-        "segment_id": segment_id,
-        "division": request_data.get("division", "Delhi"),
-        "asset_type": request_data.get("asset_type", "Track"),
-        "length_km": float(request_data.get("length_km", 10.0)),
-        "age_years": float(request_data.get("age_years", 20.0)),
-        "installation_year": request_data.get("installation_year"),
-        "curve_gradient_class": request_data.get("curve_gradient_class", "flat"),
-        "monsoon_exposure": request_data.get("monsoon_exposure", "low"),
-        "freight_density_class": request_data.get("freight_density_class", "medium"),
-    }
-    seg = repo.upsert_segment(db, **seg_kwargs)
+
+    existing = repo.get_segment(db, segment_id)
+    if existing is not None:
+        # Never overwrite a stored segment with form defaults: predict from
+        # its real attributes, overlaying only values the request supplied.
+        predict_input = _segment_to_dict(existing)
+        predict_input.update(
+            {k: v for k, v in request_data.items() if v is not None}
+        )
+        predict_input["segment_id"] = segment_id
+    else:
+        # 1. Upsert the new segment into DB (None means "not supplied").
+        seg_kwargs = {
+            "segment_id": segment_id,
+            "division": request_data.get("division") or "Delhi",
+            "asset_type": request_data.get("asset_type") or "Track",
+            "length_km": float(request_data.get("length_km") or 10.0),
+            "age_years": float(request_data.get("age_years") or 20.0),
+            "installation_year": request_data.get("installation_year"),
+            "curve_gradient_class": request_data.get("curve_gradient_class") or "flat",
+            "monsoon_exposure": request_data.get("monsoon_exposure") or "low",
+            "freight_density_class": request_data.get("freight_density_class") or "medium",
+        }
+        repo.upsert_segment(db, **seg_kwargs)
+        predict_input = request_data
 
     # 2. Run Layer 1 ML risk prediction
-    pred_data = layer1.predict_risk(request_data)
+    pred_data = layer1.predict_risk(predict_input)
     log.info("Risk predicted and storing segment=%s risk_30d=%.4f", segment_id, pred_data["risk_30d"])
 
     # 3. Save risk prediction to DB
