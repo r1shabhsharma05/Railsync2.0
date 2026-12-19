@@ -2,14 +2,23 @@
 
 ### AI-Powered Automatic Block Planning for Indian Railways
 
-RailSync 2.0 is a **Smart India Hackathon prototype** that uses **Artificial Intelligence + Operations Research** to automatically coordinate railway maintenance blocks across Track, Traction/OHE, and Signal & Telecommunication departments.
+RailSync 2.0 is a **Smart India Hackathon prototype** that coordinates railway maintenance blocks across Track, Traction/OHE, and Signal & Telecommunication departments, instead of each department planning in isolation. It combines **failure-risk forecasting, evidence-based department negotiation, CP-SAT optimization, disruption re-planning, and execution feedback** in one pipeline.
 
-The system combines **failure-risk forecasting, evidence-based department negotiation, CP-SAT optimization, disruption re-planning, and execution feedback** to maximize asset availability while minimizing disruption to train operations.
-
-## 🔗 Live demo
+## 🔗 Try it live
 
 - **App:** https://railsync2-frontend.pages.dev/
-- **API:** https://railsync-api-4jv5.onrender.com
+- **API:** https://railsync-api-4jv5.onrender.com (free tier — the first request after idle can take a while to wake)
+
+## ✅ What works now
+
+- Live React dashboard (Cloudflare Pages) talking to a live FastAPI backend (Render) — links above.
+- Failure-risk forecasting: an XGBoost survival model (`failure_xgb.joblib`) runs real inference per request, with a Weibull AFT baseline alongside. The model is used as-is; this README makes no accuracy claim for it.
+- Department negotiation and CP-SAT (Google OR-Tools) block planning, including disruption what-if re-planning that returns full Plan B assignments.
+- Honest limits: this is a prototype on SIH/synthetic Layer 0 data, not real Indian Railways operational data, and the demo login is client-side only. No on-time or accuracy percentages are claimed anywhere in this project.
+
+## 👤 What I built
+
+This repo is my standalone clean copy of the RailSync 2.0 system — frontend, backend, optimization, and deployment (Cloudflare Pages + Render) — maintained by [r1shabhsharma05](https://github.com/r1shabhsharma05). Evidence: the live links above, the commit history, and the code layout below (`Frontend/`, `Backend/`, `Optimization/`).
 
 ---
 
