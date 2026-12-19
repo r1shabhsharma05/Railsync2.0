@@ -16,7 +16,7 @@ In Indian Railways operations, scheduling track maintenance (civil, track, overh
 2. Available candidate track possession block windows with train traffic conflict data.
 
 It formulates an exact **Constraint Programming (CP-SAT)** model to produce an optimal, conflict-free maintenance schedule that:
-- **Strictly guarantees zero passenger train disruptions** (HARD constraint).
+- **Treats passenger-train conflicts as a HARD constraint** in the model: a task is never assigned to a window where the input data says a passenger train conflicts on its segment. That satisfies the modeled constraints on synthetic scenarios; it is not a guarantee about real operations.
 - **Enforces track exclusivity** (only 1 maintenance task per track segment per block).
 - **Prioritizes high-risk critical tasks** ($\text{risk\_30d} > 0.70$ and $\text{CRITICAL/HIGH}$) into their **next feasible window** (HARD constraint).
 - **Allows freight conflicts as a soft penalty** to maintain freight throughput without blocking critical track work.
@@ -25,7 +25,7 @@ It formulates an exact **Constraint Programming (CP-SAT)** model to produce an o
 - **Supports 3 Policy Presets & Pareto Frontier** (Safety-First, Balanced, Throughput-First).
 - **Evaluates Scenario Robustness** across $N=50$ Monte Carlo failure-time simulations sampled from Layer 1 survival curves.
 - **Pre-computes Plan B Contingency Repository** for Top-5 high-impact disruption scenarios.
-- **Provides Fast Re-Optimization Endpoint (<5s guaranteed)** returning revised plans with explainable diffs ("what changed" and "why").
+- **Provides a fast re-optimization endpoint** (target <5s — a target, not a benchmarked guarantee; runtime depends on task count and hardware) returning revised plans with explainable diffs ("what changed" and "why").
 
 ---
 
@@ -63,7 +63,7 @@ robustness_res = evaluate_scenario_robustness(tasks=tasks_data, blocks=blocks_da
 plan_b_repo = generate_plan_b_contingencies(tasks=tasks_data, blocks=blocks_data)
 contingency = plan_b_repo.get_plan("SCN-01-RAIL-FRACTURE")
 
-# 6. Fast Re-Optimization Endpoint (<5 seconds guaranteed with explainable diffs)
+# 6. Fast Re-Optimization Endpoint (target <5 seconds, not benchmarked; explainable diffs)
 fast_res = reoptimize_fast(tasks=tasks_data, blocks=blocks_data, disruption=disruption_data)
 ```
 
@@ -199,7 +199,7 @@ Calling `result.to_dict()` produces a clean, JSON-serializable dictionary:
 
 ## ⚙️ 7. Configurable Weights (`config.py`)
 
-All policy thresholds and objective weights are centralized in [config.py](file:///c:/Users/LENOVO/OneDrive/Desktop/RailSync/optimization/config.py):
+All policy thresholds and objective weights are centralized in [config.py](config.py):
 
 | Parameter | Current Default | Purpose |
 | :--- | :--- | :--- |
@@ -290,3 +290,30 @@ python optimization/what_if.py
 ```bash
 python optimization/example_usage.py
 ```
+
+
+---
+
+## 📏 Benchmark vs a greedy baseline (synthetic)
+
+`benchmark_baseline.py` compares this optimizer against a risk-ordered greedy
+scheduler on seeded synthetic scenarios (200 tasks, 50 segments, 14 windows;
+means over 5 seeds; CP-SAT also enforces the strict high-risk next-window
+lock, greedy does not). Reproduce: `python Optimization/benchmark_baseline.py`
+from the repo root.
+
+| Method | Scheduled | Unassigned high-risk | Freight delayed | Active blocks | Runtime |
+|---|---:|---:|---:|---:|---:|
+| Greedy (risk-ordered) | 111.0 | 11.0 | 106.0 | 9.0 | ~0s |
+| CP-SAT safety_first | 102.4 | 12.4 | 98.2 | 7.6 | 0.51s |
+| CP-SAT balanced | 105.8 | 11.0 | 90.6 | 7.8 | 0.58s |
+| CP-SAT throughput_first | 109.8 | 11.2 | 60.8 | 8.6 | 0.44s |
+
+Honest reading: greedy schedules the most tasks. CP-SAT's weighted objective
+trades scheduled count for fewer freight delays (throughput_first −43% vs
+greedy) and fewer active blocks. Unassigned high-risk tasks barely differ —
+window capacity binds first here — and safety_first currently underperforms
+on its own headline metric, so its weights need tuning. Synthetic data,
+modeled constraints only; not evidence about real railway operations. The
+modeled constraints still need review by a railway-domain expert, and real
+operational data should only be used with an authorized partner's approval.

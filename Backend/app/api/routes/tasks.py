@@ -17,7 +17,6 @@ router = APIRouter(tags=["Tasks"])
     responses={
         200: {"description": "Task already existed and was updated"},
         400: {"description": "Invalid task data"},
-        404: {"description": "Segment not found"},
     },
 )
 def ingest_task(request: TaskCreateRequest, response: Response, db: Session = Depends(get_db)):

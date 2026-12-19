@@ -2,13 +2,13 @@
 ### AI-Powered Automatic Block Planning & Digital Twin for Indian Railways
 
 > **Smart India Hackathon Prototype**  
-> An enterprise-grade, mathematical, closed-loop railway maintenance block planning platform.
+> A mathematical, closed-loop railway maintenance block planning prototype (decision support with human approval — not for operational scheduling).
 
 ---
 
 ## 🚆 System Overview & Architecture
 
-RailSync 2.0 automates railway maintenance block scheduling by orchestrating 4 interconnected computational layers behind an asynchronous, production-ready FastAPI backend:
+RailSync 2.0 automates railway maintenance block scheduling by orchestrating 4 interconnected computational layers behind an asynchronous FastAPI backend (prototype; deployed on Render free tier with Supabase PostgreSQL, SQLite locally):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -38,14 +38,14 @@ RailSync 2.0 automates railway maintenance block scheduling by orchestrating 4 i
 
 ## 🌟 Key Features
 
-1. **Zero Fake Computations**:
+1. **Real Computations, Synthetic Data**:
    - Every risk score is computed by a trained XGBoost classifier and Weibull survival model.
    - Every block allocation is solved via constraint programming using Google OR-Tools CP-SAT.
-   - Timetable conflicts, safety margins, and department co-location rules are strictly enforced.
+   - Timetable conflicts, safety margins, and department co-location rules are enforced as modeled constraints on synthetic scenarios — that does not prove the model covers real railway operations.
 
-2. **Enterprise Integration Adapters**:
+2. **Integration Adapters**:
    - Dedicated adapters (`app/integrations/layer1.py`, `layer2.py`, `layer3.py`) decouple backend business logic from ML/OR solver internals.
-   - Standalone fallback engines ensure 100% testability and zero downtime before separate team modules are dropped in.
+   - Standalone fallback engines keep the backend runnable and testable before separate team modules are dropped in.
 
 3. **What-If Disruption Engine**:
    - Simulates emergency track fractures, OHE breakdowns, or signal failures without mutating the active baseline plan.

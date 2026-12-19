@@ -23,7 +23,7 @@ def test_trained_layer1_prediction_for_known_segments():
     assert res_39["risk_30d"] == 1.0
     assert res_39["confidence"] == "high"
     assert res_39["cold_start_fallback"] is False
-    assert res_39["model_version"] == "trained-layer1-v1.0"
+    assert res_39["model_version"] == "failure-xgb-v1.0"
 
     # 2. SEG-002 (Trained High Risk Track)
     res_02 = layer1.predict_risk({"segment_id": "SEG-002"})
@@ -45,7 +45,7 @@ def test_no_standalone_logistic_formula():
     # In the trained adapter, SEG-039 returns risk_30d = 1.0 exactly matching trained ML
     res = layer1.predict_risk({"segment_id": "SEG-039", "age_years": 10})
     assert res["risk_30d"] == 1.0
-    assert res["model_version"] == "trained-layer1-v1.0"
+    assert res["model_version"] == "failure-xgb-v1.0"
 
 
 def test_survival_curve_is_trained_output():

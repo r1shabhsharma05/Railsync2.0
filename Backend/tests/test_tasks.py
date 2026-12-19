@@ -27,7 +27,10 @@ def test_ingest_valid_task(client):
     assert data["status"] == "pending"
 
 
-def test_ingest_task_missing_segment_returns_404(client):
+def test_ingest_task_unknown_segment_is_auto_created(client):
+    # Ingest auto-creates unknown segments with neutral defaults (the
+    # Predict & Optimize flow reports defects on brand-new segments), so an
+    # unknown segment_id is accepted, not a 404.
     task_payload = {
         "task_id": "TASK-T02",
         "segment_id": "NON-EXISTENT-SEG",
@@ -38,8 +41,8 @@ def test_ingest_task_missing_segment_returns_404(client):
     }
 
     response = client.post("/ingest/tasks", json=task_payload)
-    detail = response.json()["detail"].lower()
-    assert "not found" in detail or "does not exist" in detail
+    assert response.status_code in (200, 201)
+    assert response.json()["segment_id"] == "NON-EXISTENT-SEG"
 
 
 def test_ingest_task_idempotency_returns_200(client):

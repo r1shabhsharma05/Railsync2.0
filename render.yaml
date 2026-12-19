@@ -19,7 +19,7 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
 
     # Health Check
-    healthCheckPath: /
+    healthCheckPath: /health
 
     # Environment Variables — set actual values in Render Dashboard
     envVars:
@@ -36,8 +36,8 @@ services:
         sync: false
 
       - key: CORS_ORIGINS
-        value: "https://railsync2-frontend.pages.dev,https://railsync.vercel.app,https://railsync-api.onrender.com"
-        # live Cloudflare Pages frontend first
+        value: "https://railsync2-frontend.pages.dev"
+        # Actual deployed frontend origin (Cloudflare Pages)
 
       - key: LOG_LEVEL
         value: INFO

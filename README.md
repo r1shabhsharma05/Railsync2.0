@@ -1,5 +1,7 @@
 # 🚆 RailSync 2.0
 
+[![CI](https://github.com/r1shabhsharma05/Railsync2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/r1shabhsharma05/Railsync2.0/actions/workflows/ci.yml)
+
 ### AI-Powered Automatic Block Planning for Indian Railways
 
 RailSync 2.0 is a **Smart India Hackathon prototype** that uses **Artificial Intelligence + Operations Research** to automatically coordinate railway maintenance blocks across Track, Traction/OHE, and Signal & Telecommunication departments.
@@ -9,7 +11,9 @@ The system combines **failure-risk forecasting, evidence-based department negoti
 ## 🔗 Live demo
 
 - **App:** https://railsync2-frontend.pages.dev/
-- **API:** https://railsync-api-4jv5.onrender.com
+- **API:** https://railsync-api-4jv5.onrender.com (Render free tier — the first request after ~15 min idle wakes the service and can take 15–60s; the UI shows loading states meanwhile. Health: `/health`)
+
+Honest limits: this is a prototype on synthetic Layer 0 data, not real Indian Railways operational data, and the demo login is client-side only. It is decision support with human approval — not for operational scheduling.
 
 ---
 
@@ -273,7 +277,7 @@ Improved Duration Prediction
 | Survival Analysis | lifelines |
 | Optimization | Google OR-Tools CP-SAT |
 | Backend | FastAPI |
-| Database | SQLite |
+| Database | SQLite (local dev default) / PostgreSQL via Supabase (deployed) |
 | Frontend | React.js |
 | Visualization | Recharts / Gantt |
 | Development | VS Code + GitHub |
@@ -304,17 +308,14 @@ RailSync/
 ├── Railsync_Layer_1_Complete/
 │   └── Layer 1 forecasting
 │
-├── Railsync_Layer_2_Outputs/
+├── Railsync_Layer2_Outputs/
 │   └── Layer 2 negotiation outputs
 │
 ├── demo_sih_pipeline.py
 │   └── End-to-end SIH pipeline
 │
-├── RULES.md
+├── Railsync_2.0_Layer_0_FINAL/RULES.md
 │   └── Synthetic data causal rules
-│
-├── DEMO_SCRIPT.md
-│   └── SIH demonstration script
 │
 └── README.md
 ```
@@ -385,7 +386,30 @@ Evaluation metrics include:
 - Top-20 Precision
 - Base-rate comparison
 
-These metrics are tracked on synthetic data (see `RULES.md`). No benchmark results on real railway data are claimed yet — figures elsewhere in this README are illustrative examples or targets until measured.
+These metrics are tracked on synthetic data (see `Railsync_2.0_Layer_0_FINAL/RULES.md`). No benchmark results on real railway data are claimed yet — figures elsewhere in this README are illustrative examples or targets until measured.
+
+### Optimizer benchmark vs a greedy baseline (synthetic)
+
+`Optimization/benchmark_baseline.py` compares the CP-SAT optimizer against a
+risk-ordered greedy scheduler on seeded synthetic scenarios (200 tasks,
+50 segments, 14 windows; means over 5 seeds). Reproduce with
+`python Optimization/benchmark_baseline.py`.
+
+| Method | Scheduled | Unassigned high-risk | Freight delayed | Runtime |
+|---|---:|---:|---:|---:|
+| Greedy (risk-ordered) | 111.0 | 11.0 | 106.0 | ~0s |
+| CP-SAT safety_first | 102.4 | 12.4 | 98.2 | 0.51s |
+| CP-SAT balanced | 105.8 | 11.0 | 90.6 | 0.58s |
+| CP-SAT throughput_first | 109.8 | 11.2 | 60.8 | 0.44s |
+
+Honest reading: greedy schedules the most tasks; CP-SAT's objective trades
+some scheduled count for far fewer freight delays (throughput_first: −43%
+vs greedy) and fewer active blocks. Unassigned high-risk tasks are similar
+across methods — window capacity binds first in these scenarios, and the
+safety_first weights currently underperform, which the benchmark exposed.
+This is synthetic data under modeled constraints only; it is not evidence
+about real railway operations, and the modeled constraints still need
+review by a railway-domain expert.
 
 ---
 
@@ -526,7 +550,7 @@ python -m venv .venv
 ## 3. Install Python Dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -r Backend/requirements.txt
 ```
 
 ---
@@ -541,7 +565,27 @@ cd ..
 
 ---
 
-## 5. Run the SIH Pipeline
+## 5. Run the Backend and Dashboard
+
+Backend (from the repo root, venv active). Locally it creates a SQLite
+database automatically; set `SUPABASE_DATABASE_URL` to use PostgreSQL
+instead, as the deployed service does:
+
+```bash
+cd Backend
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend (separate terminal):
+
+```bash
+cd Frontend
+npm run dev
+```
+
+---
+
+## 6. Run the SIH Pipeline
 
 ```bash
 python demo_sih_pipeline.py
@@ -603,7 +647,7 @@ Before the SIH presentation:
 
 ```text
 ☐ Synthetic data generator works
-☐ RULES.md documents causal assumptions
+☐ Railsync_2.0_Layer_0_FINAL/RULES.md documents causal assumptions
 ☐ Layer 1 timeline split is implemented
 ☐ C-index is calculated
 ☐ Brier score is calculated
@@ -667,8 +711,7 @@ Its core innovation is the integration of **AI-based asset risk with operational
 | File | Purpose |
 |---|---|
 | `README.md` | Project overview and setup |
-| `RULES.md` | Synthetic data generation rules |
-| `DEMO_SCRIPT.md` | SIH presentation sequence |
+| `Railsync_2.0_Layer_0_FINAL/RULES.md` | Synthetic data generation rules |
 
 ---
 
