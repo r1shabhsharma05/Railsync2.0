@@ -2,23 +2,14 @@
 
 ### AI-Powered Automatic Block Planning for Indian Railways
 
-RailSync 2.0 is a **Smart India Hackathon prototype** that coordinates railway maintenance blocks across Track, Traction/OHE, and Signal & Telecommunication departments, instead of each department planning in isolation. It combines **failure-risk forecasting, evidence-based department negotiation, CP-SAT optimization, disruption re-planning, and execution feedback** in one pipeline.
+RailSync 2.0 is a **Smart India Hackathon prototype** that uses **Artificial Intelligence + Operations Research** to automatically coordinate railway maintenance blocks across Track, Traction/OHE, and Signal & Telecommunication departments.
 
-## 🔗 Try it live
+The system combines **failure-risk forecasting, evidence-based department negotiation, CP-SAT optimization, disruption re-planning, and execution feedback** to maximize asset availability while minimizing disruption to train operations.
+
+## 🔗 Live demo
 
 - **App:** https://railsync2-frontend.pages.dev/
-- **API:** https://railsync-api-4jv5.onrender.com (free tier — the first request after idle can take a while to wake)
-
-## ✅ What works now
-
-- Live React dashboard (Cloudflare Pages) talking to a live FastAPI backend (Render) — links above.
-- Failure-risk forecasting: an XGBoost survival model (`failure_xgb.joblib`) runs real inference per request, with a Weibull AFT baseline alongside. The model is used as-is; this README makes no accuracy claim for it.
-- Department negotiation and CP-SAT (Google OR-Tools) block planning, including disruption what-if re-planning that returns full Plan B assignments.
-- Honest limits: this is a prototype on SIH/synthetic Layer 0 data, not real Indian Railways operational data, and the demo login is client-side only. No on-time or accuracy percentages are claimed anywhere in this project.
-
-## 👤 What I built
-
-This repo is my standalone clean copy of the RailSync 2.0 system — frontend, backend, optimization, and deployment (Cloudflare Pages + Render) — maintained by [r1shabhsharma05](https://github.com/r1shabhsharma05). Evidence: the live links above, the commit history, and the code layout below (`Frontend/`, `Backend/`, `Optimization/`).
+- **API:** https://railsync-api-4jv5.onrender.com
 
 ---
 
@@ -115,7 +106,7 @@ Asset & Maintenance Data
 - Confidence score
 - SHAP-style feature explanations
 
-Example output:
+Example output (illustrative values from synthetic demo data — not measured performance):
 
 ```text
 Segment: TRK-D01-023
@@ -150,7 +141,7 @@ RailSync then:
 5. Consolidates compatible maintenance tasks
 6. Produces a scored task pool for optimization
 
-Example:
+Example (illustrative values — not measured performance):
 
 ```text
 Claimed Criticality: 5
@@ -238,7 +229,7 @@ Reason:
 High-risk defect + unavailable original block
 ```
 
-Target re-optimization time:
+Target re-optimization time (target — not yet benchmarked):
 
 ```text
 < 5 seconds
@@ -394,6 +385,8 @@ Evaluation metrics include:
 - Top-20 Precision
 - Base-rate comparison
 
+These metrics are tracked on synthetic data (see `RULES.md`). No benchmark results on real railway data are claimed yet — figures elsewhere in this README are illustrative examples or targets until measured.
+
 ---
 
 # 📊 Layer 1 Outputs
@@ -506,8 +499,8 @@ Install:
 ## 1. Clone the Repository
 
 ```bash
-git clone <YOUR-REPOSITORY-URL>
-cd RailSync
+git clone https://github.com/r1shabhsharma05/Railsync2.0.git
+cd Railsync2.0
 ```
 
 ---
